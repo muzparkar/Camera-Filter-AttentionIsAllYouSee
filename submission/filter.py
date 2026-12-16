@@ -54,7 +54,7 @@ def _balance(image, info, h=3):
     vals = np.array([np.median(img[y - h:y + h + 1, x - h:x + h + 1].reshape(-1, 3), 0)
                      for x, y in _junctions(info["wells"]).astype(int)])
     logg = np.log(np.array(info["plastic"], np.float32) / np.maximum(vals, 1))
-    good = np.abs(logg - np.median(logg, 0)).max(1) < 0.15
+    good = np.abs(logg - np.median(logg, 0)).max(1) < 0.12
     if good.sum() < 5:
         good[:] = True
     gain = np.exp(np.median(logg[good], 0))

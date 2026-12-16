@@ -4,3 +4,6 @@ __pycache__/
 # photos kept back for the leaderboard: never in this repository
 leaderboard/
 site/state/
+# training data made by training/gen.py (hundreds of MB)
+training/*.npz
+training/anomaly.onnx
