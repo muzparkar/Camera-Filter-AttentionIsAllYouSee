@@ -7,3 +7,4 @@ site/state/
 # training data made by training/gen.py (hundreds of MB)
 training/*.npz
 training/anomaly.onnx
+compare_out/
