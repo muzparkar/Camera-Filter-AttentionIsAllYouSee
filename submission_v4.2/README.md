@@ -22,3 +22,8 @@
 **For the live test:** step 2 deliberately removes most lightness and saturation information, so the optimiser sees
 mostly hue. Recipes that differ mainly in white content will look alike. To get the light correction alone, set
 `SHRINK_L=1 CHROMA_S=1 CHROMA_P=1` (environment variables).
+
+**For the live test** we also propose a small colour card next to the plate (grey ramp + four saturated
+patches): it makes the two remaining error classes (tone-curve changes and light-spectrum shifts) measurable,
+which no white reference can. Details and layout: [COLOUR_CARD.md](../COLOUR_CARD.md). The filter runs
+unchanged without it.
