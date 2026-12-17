@@ -1,0 +1,126 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath}
+\usepackage[margin=1.75cm,top=1.5cm,bottom=1.5cm]{geometry}
+\usepackage{microtype,graphicx,booktabs,xcolor,listings,titlesec,caption,enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../assets/}}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.3em}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{6pt}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  commentstyle=\color{black!55},frame=single,framerule=0.3pt,rulecolor=\color{black!30},aboveskip=5pt,belowskip=3pt}
+\newcommand{\dE}{\ensuremath{\Delta E_{00}}}
+\pagestyle{empty}
+
+\begin{document}
+
+{\LARGE\bfseries A light-robust camera filter for a self-driving paint lab}\\[3pt]
+Team \emph{Attention is all you see} \textbar{} SDL Filter Challenge \textbar{} Final submission: v4.2
+
+\section{Problem and result}
+
+The lab's robot mixes paint, a phone photographs the plate, and the optimiser (CEID) chooses the next recipe from the
+colour the camera reads. When the light changes, the same paint reads as a different colour. CEID made the exact target
+recipe in all three production runs, but in the original photos the camera ranks it only 5th closest to the reference
+in green and 4th in orange. Only in blue does it come first.
+
+Our filter corrects the light using the plate's own white plastic, reduces the colour differences that light and
+settling paint still cause, and flags spoiled wells. It scores \textbf{2.42 on the leaderboard} (lower is better). In a
+local run that anyone can reproduce, with the organisers' synthetic light and planted anomalies, it cuts the score from
+\textbf{12.72 to 3.07} and ranks the target recipe first in all three runs.
+
+\section{Method}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.76\linewidth]{pipeline.png}
+\caption{The colour branch produces the photo the optimiser reads. The anomaly branch names the wells to ignore.}
+\end{figure}
+
+\textbf{Light correction.} The challenge supplies the plastic's colour in good light, so the ratio of known to measured
+colour gives the effect of the light. We read it at 15 patches of bare plastic between the wells and fit a smooth gain
+for each colour channel $c$:
+\[
+\ln \mathrm{gain}_c(x,y) = a_c + b_c\,x + c_c\,y + d\,r^2 .
+\]
+Here $a_c$ is the colour cast, $b_c$ and $c_c$ are a tilt across the plate, and $d$ is the lamp's bright centre, shared
+by all channels. Patches that disagree with the fit, such as those under a hand or text, are dropped. The tint is then
+refined, by at most 5\,\%, on all the visible plastic between the wells.
+
+\textbf{Lab remap.} The variation that remains is mostly in lightness and saturation, while recipes differ mostly in
+hue. One fixed function, with no knowledge of recipes or targets, therefore compresses lightness to 10\,\%, flattens
+chroma and keeps hue. Colours that sRGB cannot show lose chroma only, because clipping the channels would shift the hue.
+
+\begin{lstlisting}
+Ln = PIVOT_L + SHRINK_L * (L - PIVOT_L)                                  # pivot 60, shrink 0.1
+Cn = CHROMA_S * 50.0 * np.power(np.maximum(C, 1e-6) / 50.0, CHROMA_P)    # scale 1.3, power 0.7
+Cn = np.minimum(Cn, _CMAX[li, hi] * 0.995)                               # largest chroma sRGB can show
+\end{lstlisting}
+
+\textbf{Anomaly flags.} A small CNN (about 120k parameters) classifies a $40\times40$ crop of each well. The public data
+has only one real spoiled photo, so we trained on 83,520 crops made with the organisers' light and anomaly generators.
+We used different random seeds from the scorer, so the planted test anomalies are not the ones seen in training. The
+underlying photos are the same.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\linewidth]{04_pipeline_stages.jpg}
+\caption{One production photo at each stage. The final image looks grey by design: only the colour inside the wells is
+read, and lightness has been compressed.}
+\end{figure}
+
+\section{Evidence}
+
+\begin{table}[h]
+\centering\small
+\caption{Organisers' scorer, \texttt{-{}-hard -{}-seed 871443}. Ranks are from our \texttt{rank\_trials.py} on the same
+photos. With this synthetic light, the raw camera ranks orange 1st rather than 4th.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Raw camera & Our filter \\
+\midrule
+\textbf{Score} (lower is better) & 12.72 & \textbf{3.07} \\
+Match: target recipe vs reference, \dE & 3.96 & \textbf{1.37} \\
+Stable: same liquid later, \dE{} (95th percentile) & 13.52 & \textbf{3.40} \\
+Kept: recipe differences preserved (85\,\% needed) & 98\,\% & 85\,\% \\
+Flags: F1 on 682 spoiled wells & 0.00 & \textbf{1.00} \\
+Rank of the target recipe (green / orange / blue) & 5 / 1 / 1 & \textbf{1 / 1 / 1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The result does not depend on one seed: the filter scores 2.41, 2.39 and 2.61 on seeds 1, 2 and 3. On the original
+photos it scores 2.16, against 9.23 for the raw camera. It takes at most 0.6\,s per photo on a CPU (the limit is
+10\,s). It also flags exactly the 16 wells covered in the one real anomaly, a hand over the blue plate, although that
+photo was part of the training set.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.60\linewidth]{06_compare_green_target.jpg}
+\caption{Green reference (top) and the same recipe made later in different light (middle), before (left) and after
+(right) the filter. The difference between their median colours (bottom) falls from 5.15 to 1.22 \dE.}
+\end{figure}
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Recipes that differ mainly in white are hard to separate.} This is the cost of compressing lightness.
+Green's target wins by only 0.15 \dE{} over trial 22, which swaps two parts of yellow for white. Comparing first
+captures alone, trial 22 reads closer to the reference than the target does (0.81 against 1.22). Kept is also right at
+its 85\,\% threshold.
+\item \textbf{White plastic cannot reveal every light change.} Overexposed plastic, or a change from daylight to lamp
+light, still shifts hue. This is the main remaining error in the 24-hour sets (Stable is 7.47 for blue and 4.95 for
+orange).
+\item \textbf{Testing was narrow.} We tuned on three colours and one plate type. The CNN has seen five synthetic anomaly
+types and one real hand, so it may miss new kinds.
+\end{itemize}
+
+\textbf{Reproduce:} \texttt{python evaluate.py submission\_v4.2 -{}-hard -{}-seed 871443}. The data, scorer and the light
+and anomaly generators are the organisers' work.
+
+\end{document}
