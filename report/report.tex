@@ -20,11 +20,13 @@
 \begin{document}
 
 {\LARGE\bfseries A light-robust camera filter for a self-driving paint lab}\\[3pt]
-Team \emph{Attention is all you see} \textbar{} SDL Filter Challenge \textbar{} Final submission: v4.2
+\textbf{Challenge 3.4, RAINBOT: Match a Target Color}\\[1pt]
+Team \emph{Attention is all you see} \textbar{} Final submission: v4.2
 
 \section{Problem and result}
 
-The lab's robot mixes paint, a phone photographs the plate, and the optimiser (CEID) chooses the next recipe from the
+Challenge 3.4 (RAINBOT: Match a Target Color) asks for a filter that keeps the robot's colour readings accurate when
+the light changes. The robot mixes paint, a phone photographs the plate, and the optimiser (CEID) chooses the next recipe from the
 colour the camera reads. When the light changes, the same paint reads as a different colour. CEID made the exact target
 recipe in all three production runs, but in the original photos the camera ranks it only 5th closest to the reference
 in green and 4th in orange. Only in blue does it come first.
@@ -38,7 +40,7 @@ local run that anyone can reproduce, with the organisers' synthetic light and pl
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.76\linewidth]{pipeline.png}
+\includegraphics[width=0.68\linewidth]{pipeline.png}
 \caption{The colour branch produces the photo the optimiser reads. The anomaly branch names the wells to ignore.}
 \end{figure}
 

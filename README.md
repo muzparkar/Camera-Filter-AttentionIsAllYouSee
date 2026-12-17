@@ -1,12 +1,27 @@
 # SDL Filter: a light-robust camera filter for a self-driving paint lab
 
-Team **Attention is all you see**, entry to the SDL Filter Challenge. The final filter is in
+**Challenge 3.4, RAINBOT: Match a Target Color** (Fadwa El Mellouhi et al., AISCIA)
+
+Team **Attention is all you see**. The final filter is in
 [`submission_v4.2/`](submission_v4.2) (`filter.py` + `anomaly.pt`); [`sdl_filter_v4.2.zip`](sdl_filter_v4.2.zip) holds
 the same two files, ready to upload.
 
+| File | What it is for |
+|---|---|
+| [`report/`](report) | Two-page report for the judges: [`report.pdf`](report/report.pdf) and its LaTeX source |
+| [`submission_v4.2/`](submission_v4.2) | **The final filter:** `filter.py` (the code) and `anomaly.pt` (the anomaly CNN's weights) |
+| [`sdl_filter_v4.2.zip`](sdl_filter_v4.2.zip) | The same two files, zipped for upload |
+| [`notebook.ipynb`](notebook.ipynb) | Walkthrough of the filter and its results, with saved outputs |
+| [`evaluate.py`](evaluate.py) | Scores a filter like the leaderboard does (organisers' script) |
+| [`rank_trials.py`](rank_trials.py) | Checks whether the exact target recipe reads closest to the reference in each run |
+| [`compare.py`](compare.py) | Shows two liquids before and after the filter, with the colour difference between them |
+
+The full list is in [Repository layout](#repository-layout).
+
 ## Overview
 
-**The problem.** In a self-driving lab, an Opentrons OT-2 robot mixes red, yellow, blue and white paint in a 24-well
+**The problem.** Challenge 3.4 (RAINBOT: Match a Target Color) asks for a filter that keeps the robot's colour readings
+accurate when the light changes. In this self-driving lab, an Opentrons OT-2 robot mixes red, yellow, blue and white paint in a 24-well
 plate, a phone camera photographs the plate, and an optimiser (CEID) picks the next recipe from the colour the camera
 reads. The camera is the weak link: when the room light changes, the same liquid photographs as a different colour. In
 all three of the lab's production runs (green, orange, blue), CEID made **exactly the target recipe**, yet the camera
@@ -395,7 +410,8 @@ To upload, use `sdl_filter_v4.2.zip` (both `filter.py` and `anomaly.pt` are need
 | Path | What |
 |---|---|
 | `README.md` | This document |
-| `assets/` | Figures used in this README |
+| `report/` | Two-page report: `report.pdf` and its source `report.tex` |
+| `assets/` | Figures used in this README and the report |
 | `submission_v4.2/filter.py` | The filter: light model, Lab remap, CNN flags |
 | `submission_v4.2/anomaly.pt` | CNN weights (PyTorch `state_dict`) |
 | `sdl_filter_v4.2.zip` | The same two files, as uploaded |
