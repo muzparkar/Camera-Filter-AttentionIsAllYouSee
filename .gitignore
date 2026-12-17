@@ -4,3 +4,4 @@ __pycache__/
 # photos kept back for the leaderboard: never in this repository
 leaderboard/
 site/state/
+compare_out/
